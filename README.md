@@ -1,6 +1,6 @@
 # LARP - Learning And Runtime Platform
 
-It's another LLM Training and Inference Application. However, this time it's written by hand by me!
+It's another LLM Training and Inference Application. However, this time it's written by hand by me using C++ 26!
 
 ## Rules and goals
 
