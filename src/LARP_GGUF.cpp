@@ -281,11 +281,14 @@ void GGUF_Model::PrintHeader() {
 }
 
 void GGUF_Model::PrintMetaData() {
+    // Yes cout is slow use piping. "build/larp.exe < logs/out.txt" then type in your model name after.
+    // Use with "build/larp.exe | Out-File -Encoding utf8 logs/out.txt" for utf8 on windows
+
     std::cout << "MetaData Information: " << std::endl; 
     for (size_t cnt = 0; auto& Data: MetaDataAccess) {
         
-        std::cout << "MetaData " << cnt << "Name: " << Data.UnitName << std::endl; 
-        std::cout << "MetaData " << cnt << "Type: " << Data.Type << std::endl; 
+        std::cout << "MetaData " << cnt << " Name: " << Data.UnitName << std::endl; 
+        std::cout << "MetaData " << cnt << " Type: " << Data.Type << std::endl; 
         
         //If array print all the data
         if (Data.Type == 0x9) {
@@ -324,7 +327,6 @@ void GGUF_Model::PrintMetaData() {
                         break;
                     }
                 }
-                cnt++;
             }
         }
         else {
@@ -366,6 +368,7 @@ void GGUF_Model::PrintMetaData() {
                 }
             }
         }
+        cnt++;
     }
     std::cout << "Metadata Output Complete!" << std::endl;
 }
