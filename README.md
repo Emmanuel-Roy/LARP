@@ -1,6 +1,6 @@
 # LARP - Learning And Runtime Platform:
 
-It's another LLM Training and Inference Application, but written by hand by me!
+It's another LLM Training and Inference Application. However, this time it's written by hand by me!
 
 ## Rules and goals:
 
@@ -17,3 +17,5 @@ It's another LLM Training and Inference Application, but written by hand by me!
 ## Inference Flow and DevLog:
 
 ## Supporting more GGUF formats:
+
+## Optimizations (Using SIMD and GPU):
