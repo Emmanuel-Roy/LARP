@@ -1,23 +1,78 @@
 #ifndef LARPGGUF_H
 #define LARPGGUF_H
+
+#include <cstdint>
+#include <string>
+#include <vector>
 import std;
 
-struct Header {
-    /* data */
+
+struct Header { //Contains data in GGUF Header.
+    std::uint32_t Magic; // First Four bytes, must be equal to 47 47 55 46 ("GGUF"). 
+    std::uint32_t Version; // We don't support version 1, cause it uses 32 bit counts and the header is 16 bytes instead of 24.
+    std::uint64_t Tensor_Count;
+    std::uint64_t Metadata_Count;
 };
 
-struct MetaData {
-    /* data */
+struct MetaDataUnit { //Obviously not very efficent, but we don't have many entries, savings in the kilobytes. Maybe optimize later. 
+
+    // Type key: uint8 = 0, int8 = 1, uint16 = 2, int16 = 3, uint32 = 4, int32 = 5, float32 = 6, boolean = 7, string = 8, array = 9, uint64 = 10, int64 = 11, float64 = 12
+    uint32_t Type; // Check first four bytes for type
+    uint32_t ArrayType; // We check the next four bytes to find element type if the above is an array (9)
+    
+    // Also it's fine we bunch up uint8, 16, 32 etc into 64 since we don't do math or anything here. 
+    std::uint64_t Unsigned;
+    std::int64_t Signed;
+    double Float;
+    bool Bool;
+    std::string String;
+
+    // Using vectors here as well, no vectors of type metaunit
+    std::vector<std::uint64_t> Unsigned_Vector;
+    std::vector<std::int64_t> Signed_Vector;
+    std::vector<double> Float_Vector;
+    std::vector<bool> Bool_Vector;
+    std::vector<std::string> String_Vector;
+};
+
+struct TensorUnit {
+    std::string TensorName;
+    uint32_t NumDims; // GGUF supports up to 4
+    uint64_t Dims[4]; // Contains the count of elements in each dimension, ignore unused slots
+    uint32_t Type; // Data type of the tensor.
+    uint64_t Offset; // Where the tensor is stored relative to the start of the data.
 };
 
 struct TensorInfo {
-    /* data */
+    std::vector<TensorUnit> TensorAccess; // Storage of all our of TensorUnits
+    std::unordered_map<std::string, uint64_t> TensorLookup; // Fast look up of each TensorUnit
+    uint64_t Alignment; // Check general.alignment, if the key is not there, default to 32.
+    uint64_t TensorDataStart; // Where the Tensor Info Ends, and our Tensor Data Begins
+    uint64_t TensorDataSize; // File Size - TensorDataSize
 };
 
-struct TensorData {
-    /* data */
+class GGUF_Model {
+    public:
+        // We access the parsed data in our struct through our class.
+        Header HeaderData;
+        TensorInfo TensorInfo;
+
+        std::vector<MetaDataUnit> MetaDataAccess; // Storage for all of our MetaData
+        std::unordered_map<std::string, uint64_t> MetaDataLookup; // We use a hash map for fast look up of the indicies in our MetaDataAccess Vector.
+
+        // Our data is just straight bytes, all the divisions in data types are based upon base bytes.
+        std::vector<std::uint8_t> TensorData; // Converted version of RawTensors to Float32
+        
+        // Functions
+        void LoadDataFromFile(const std::string& FileName);
+        // void WriteDataToFile(const std::string& FileName);
+
+    private:     
+        void LoadHeader(const std::string& FileName);
+        void LoadMetaData(const std::string& FileName);
+        void LoadTensorInfo(const std::string& FileName);
+        void LoadTensorData(const std::string& FileName);
+        // Will include ouputing to gguf file functions here.
 };
-
-
 
 #endif

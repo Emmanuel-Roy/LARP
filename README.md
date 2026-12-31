@@ -52,7 +52,25 @@ My plan is to create a class in GGUF.h, it will load in the header data into a s
 
 To test this, we will use both a gemma and a qwen model. 
 
-Geniunely this is gonna take forver. It's nowhere near as intuitive as I thought.
+#### Data Structure Choices.
+
+Loading in the Header Data and the TensorData is rather intiuitive. 
+
+Header Data is simple, it's just the first 24 bytes of any GGUF (Version 2 or 3), and the TensorData is a vector of bytes from tyhe data start to EOF. 
+
+Metadata and our TensorInfo is complicated....
+
+The Metadata is pretty interesting, first we need to create a unit of data. Since each metadata entry can be a couple different types, we create a large MetaUnit struct that contains the possible variations, as well as a number to indicate what variation it is.
+
+We then store these metadata entries in a vector. For fast access, we use a hashmap that gives us the vector indice using a string key. So something like "tokenizer.ggml.tokens" can be used as a key, and it will return the indice we can use in the vector to get our data in our MetaUnit Struct format.
+
+TensorInfo contains the following, we store the Tensor Name, Number of Dimensions (max 4 in GGUF), How many elements in each dimension, as well as the data type of each element, and the offset (where the data is stored relative to the start of the TensorData).
+
+We store the TensorInfo in a similar manner as the MetaData, vector for accesses, and hashmap for lookups. Our container of TensorInfo also contains the alignment, where the TensorData starts, and the overall size of the TensorData.
+
+#### The actual functions
+
+I wrote all the loading functions in LARP_GGUF.cpp, it's pretty standard stuff, we take in a simple file, read the data one section at a time, and compare it to the output of another GGUF dumper. I could say more here, but the annoying part is the implementation, not necessarily the theory.
 
 ### Math Operations Needed.
 
