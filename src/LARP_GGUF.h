@@ -1,11 +1,7 @@
 #ifndef LARPGGUF_H
 #define LARPGGUF_H
 
-#include <cstdint>
-#include <string>
-#include <vector>
 import std;
-
 
 struct Header { //Contains data in GGUF Header.
     std::uint32_t Magic; // First Four bytes, must be equal to 47 47 55 46 ("GGUF"). 
@@ -17,8 +13,8 @@ struct Header { //Contains data in GGUF Header.
 struct MetaDataUnit { //Obviously not very efficent, but we don't have many entries, savings in the kilobytes. Maybe optimize later. 
 
     // Type key: uint8 = 0, int8 = 1, uint16 = 2, int16 = 3, uint32 = 4, int32 = 5, float32 = 6, boolean = 7, string = 8, array = 9, uint64 = 10, int64 = 11, float64 = 12
-    uint32_t Type; // Check first four bytes for type
-    uint32_t ArrayType; // We check the next four bytes to find element type if the above is an array (9)
+    std::uint32_t Type; // Check first four bytes for type
+    std::uint32_t ArrayType; // We check the next four bytes to find element type if the above is an array (9)
     
     // Also it's fine we bunch up uint8, 16, 32 etc into 64 since we don't do math or anything here. 
     std::uint64_t Unsigned;
@@ -37,18 +33,18 @@ struct MetaDataUnit { //Obviously not very efficent, but we don't have many entr
 
 struct TensorUnit {
     std::string TensorName;
-    uint32_t NumDims; // GGUF supports up to 4
-    uint64_t Dims[4]; // Contains the count of elements in each dimension, ignore unused slots
-    uint32_t Type; // Data type of the tensor.
-    uint64_t Offset; // Where the tensor is stored relative to the start of the data.
+    std::uint32_t NumDims; // GGUF supports up to 4
+    std::uint64_t Dims[4]; // Contains the count of elements in each dimension, ignore unused slots
+    std::uint32_t Type; // Data type of the tensor.
+    std::uint64_t Offset; // Where the tensor is stored relative to the start of the data.
 };
 
 struct TensorInfo {
     std::vector<TensorUnit> TensorAccess; // Storage of all our of TensorUnits
-    std::unordered_map<std::string, uint64_t> TensorLookup; // Fast look up of each TensorUnit
-    uint64_t Alignment; // Check general.alignment, if the key is not there, default to 32.
-    uint64_t TensorDataStart; // Where the Tensor Info Ends, and our Tensor Data Begins
-    uint64_t TensorDataSize; // File Size - TensorDataSize
+    std::unordered_map<std::string, std::uint64_t> TensorLookup; // Fast look up of each TensorUnit
+    std::uint64_t Alignment; // Check general.alignment, if the key is not there, default to 32.
+    std::uint64_t TensorDataStart; // Where the Tensor Info Ends, and our Tensor Data Begins
+    std::uint64_t TensorDataSize; // File Size - TensorDataSize
 };
 
 class GGUF_Model {
@@ -58,7 +54,7 @@ class GGUF_Model {
         TensorInfo TensorInfo;
 
         std::vector<MetaDataUnit> MetaDataAccess; // Storage for all of our MetaData
-        std::unordered_map<std::string, uint64_t> MetaDataLookup; // We use a hash map for fast look up of the indicies in our MetaDataAccess Vector.
+        std::unordered_map<std::string, std::uint64_t> MetaDataLookup; // We use a hash map for fast look up of the indicies in our MetaDataAccess Vector.
 
         // Our data is just straight bytes, all the divisions in data types are based upon base bytes.
         std::vector<std::uint8_t> TensorData; // Converted version of RawTensors to Float32
@@ -66,12 +62,12 @@ class GGUF_Model {
         // Functions
         void LoadDataFromFile(const std::string& FileName);
         // void WriteDataToFile(const std::string& FileName);
-
+        void PrintHeaderInformation();
     private:     
-        void LoadHeader(const std::string& FileName);
-        void LoadMetaData(const std::string& FileName);
-        void LoadTensorInfo(const std::string& FileName);
-        void LoadTensorData(const std::string& FileName);
+        void LoadHeader(std::ifstream& FileName);
+        void LoadMetaData(std::ifstream& FileName);
+        void LoadTensorInfo(std::ifstream& FileName);
+        void LoadTensorData(std::ifstream& FileName);
         // Will include ouputing to gguf file functions here.
 };
 
