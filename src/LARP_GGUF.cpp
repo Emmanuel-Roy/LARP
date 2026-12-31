@@ -56,7 +56,7 @@ void GGUF_Model::LoadTensorData(std::ifstream& FileName) {
 void GGUF_Model::PrintHeaderInformation() {
     //Header Information
     std::cout << "Header Information: " << std::endl; 
-    std::cout << "Magic " << HeaderData.Magic << std::endl;
+    std::cout << "Magic " << reinterpret_cast<const char*>(HeaderData.Magic) << std::endl;
     std::cout << "Version " << HeaderData.Version << std::endl;
     std::cout << "Tensor Count " << HeaderData.Tensor_Count << std::endl;
     std::cout << "Metadata Count " << HeaderData.Metadata_Count << std::endl;
