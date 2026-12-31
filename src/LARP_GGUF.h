@@ -10,16 +10,13 @@ struct MetaData {
     /* data */
 };
 
-struct TensorInfo{
+struct TensorInfo {
     /* data */
 };
 
-struct TensorData
-{
+struct TensorData {
     /* data */
 };
-
-
 
 
 
