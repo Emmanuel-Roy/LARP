@@ -20,7 +20,7 @@ To make sure I make the most of this.
 ### Tensor Basics
 
 Starting out, I know that we need a BUNCH of vector operations. LLMs use tensors, which are basically just muti-dimensional matrices. In code, these are flattened to simple vectors, but we need to include the information to reconstruct it. That information includes
-
+wai
 - Where the data actually starts (buffer / offset)
 - What data type the data in the tensor is (F32, F16, Q8_0, etc)
 - The shape of the tensor (How many rows, the length of each row, extra dimensions for heads and batches)
@@ -28,7 +28,7 @@ Starting out, I know that we need a BUNCH of vector operations. LLMs use tensors
 
 ### GGUF Basics
 
-A GGUF is a formatting for LLM's. This is what llama.cpp uses, so I figured it would be a good start. 
+A GGUF is a formatting for LLM's. This is what llama.cpp uses, so I figured it would be a good start. It's kinda a pain in the ass to decode, but it's better than the alternatives from my very basic search. 
 
 A GGUF contains roughly, 
 - Header
@@ -37,11 +37,24 @@ A GGUF contains roughly,
 - (Some Padding)
 - The Tensor Data, one after another, with zero padding
 
-Our first step is writting GGUF.h and GGUF.cpp, we should be able to load in a GGUF file.
-
 ### Writing GGUF.h and .cpp
 
 First step is writing our data loader. 
+
+There are a couple things the loader needs to do:
+- Load in the header data, fortunately this is almost always 24 bytes, easy.
+- Load all the metadata into a vector, then parse it.
+- Load all the tensor information into a vector, then parse it.
+- Skip the padding
+- Load all the tensor data into a singular vector.
+
+My plan is to create a class in GGUF.h, it will load in the header data into a struct called header, it will contain functions to parse the raw metadata and load it into a struct called metadata, and do the same for the tensor info and tensor data.
+
+To test this, we will use both a gemma and a qwen model. 
+
+Geniunely this is gonna take forver. It's nowhere near as intuitive as I thought.
+
+### Math Operations Needed.
 
 ## Inference Flow and DevLog
 
